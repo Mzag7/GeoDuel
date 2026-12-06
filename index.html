@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GeoDuel</title>
+<style>
+:root{
+  --bg1:#14122b;--bg2:#2a2550;--card:#2b2947;--card2:#38355a;--line:#4a4676;
+  --txt:#f2f1ff;--mut:#a9a6d0;--acc:#6d4aff;--acc2:#8f74ff;--ok:#1f7a3a;--okl:#48d36f;--bad:#ff5a6e;--gold:#ffd24a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;color:var(--txt);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:540px;margin:0 auto;padding:14px 12px calc(24px + env(safe-area-inset-bottom))}
+.hidden{display:none!important}
+h1{margin:6px 0 0;font-size:34px;letter-spacing:-.5px}
+h1 span{font-weight:300;opacity:.8}
+.sub{color:var(--mut);font-size:14px;margin:2px 0 18px}
+.panel{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--mut);margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em}
+input[type=text]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#1c1a38;color:var(--txt);font-size:17px;outline:none}
+input[type=text]:focus{border-color:var(--acc2)}
+button{font:inherit;color:var(--txt);cursor:pointer}
+.btn{border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:650;background:var(--acc);color:#fff;width:100%}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--card2);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:9px 14px;font-size:14px}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:stretch}
+.row>*{flex:1}
+.gap{height:10px}
+.code{font-size:44px;letter-spacing:.18em;font-weight:800;text-align:center;margin:8px 0;color:var(--gold);font-family:ui-monospace,Menlo,Consolas,monospace}
+.center{text-align:center}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--acc2);font-size:14px}
+details p,details li{color:var(--mut);font-size:14px;line-height:1.5}
+/* scorebar */
+.bar{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:10px}
+.pl{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:8px 10px;min-width:0}
+.pl.me{border-color:var(--acc2);background:rgba(109,74,255,.18)}
+.pl .n{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .s{font-size:26px;font-weight:800;line-height:1.1}
+.pl .m{font-size:11px;color:var(--mut)}
+.vs{color:var(--mut);font-weight:700;font-size:13px}
+/* board */
+.board{display:grid;grid-template-columns:minmax(64px,.9fr) repeat(3,minmax(0,1.25fr));gap:6px}
+.hd{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;
+  background:rgba(255,255,255,.06);border-radius:12px;padding:6px 4px;font-size:10.5px;font-weight:800;text-transform:uppercase;line-height:1.15;color:#dedcff;min-height:62px}
+.hd .ic{font-size:20px;line-height:1}
+.cell{position:relative;aspect-ratio:1/1.08;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;overflow:hidden;font-size:11px;font-weight:700}
+.cell.empty{font-size:30px;color:#9a97c8;font-weight:300}
+.cell.empty:active{background:var(--card2)}
+.cell.ok{background:linear-gradient(160deg,#1d6b36,#2c8a4d);border-color:var(--okl)}
+.cell img{width:68%;max-height:42%;object-fit:contain;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.cell .nm{max-width:100%;text-align:center;line-height:1.1;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cell .pt{font-size:11px;color:#d8ffe3;background:rgba(0,0,0,.28);padding:1px 7px;border-radius:99px}
+.cell:disabled{opacity:1}
+.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.foot{display:flex;gap:8px;margin-top:12px;align-items:center}
+.foot .st{flex:1;font-size:13px;color:var(--mut)}
+.foot .st b{color:var(--txt)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(8,6,24,.8);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 10px 10px}
+.sheet{width:100%;max-width:520px;background:#201e3f;border:1px solid var(--line);border-radius:18px;padding:14px;max-height:92vh;overflow:auto}
+.qhead{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.chip{background:var(--card2);border-radius:99px;padding:6px 11px;font-size:13px;font-weight:700}
+.res{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.res li button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:17px}
+.res li button:active{background:var(--acc)}
+.res img{width:34px;height:24px;object-fit:cover;border-radius:3px}
+.msg{min-height:20px;margin-top:8px;font-size:14px;text-align:center;font-weight:600}
+.msg.bad{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;border:1px solid var(--line);
+  padding:10px 16px;border-radius:99px;font-size:14px;z-index:40;max-width:92vw;text-align:center}
+.banner{background:rgba(255,90,110,.15);border:1px solid var(--bad);color:#ffc3cb;border-radius:12px;padding:9px 12px;font-size:13px;margin-bottom:10px}
+.big{font-size:30px;font-weight:850;text-align:center;margin:4px 0 2px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.cmp .pl .s{font-size:34px}
+.best{font-size:13px;color:var(--mut);line-height:1.6}
+.best b{color:var(--txt)}
+.win{color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- LOBBY -->
+  <section id="lobby">
+    <h1>Geo<span>Duel</span></h1>
+    <p class="sub">Two players, same board, one geography duel. Rarer countries are worth more.</p>
+
+    <div class="panel">
+      <label for="nick">Your nickname</label>
+      <input id="nick" type="text" maxlength="14" placeholder="Player" autocomplete="off">
+    </div>
+
+    <div class="panel">
+      <button class="btn" id="btnHost">Create a room</button>
+      <div class="gap"></div>
+      <label for="joinCode">Or enter a room code</label>
+      <div class="row">
+        <input id="joinCode" type="text" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em;text-align:center">
+        <button class="btn sec" id="btnJoin" style="flex:0 0 38%">Join</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <button class="btn sec" id="btnSolo">Practice solo</button>
+    </div>
+
+    <details class="panel">
+      <summary>How to play</summary>
+      <ul>
+        <li>Each cell has two rules (its row and its column). Pick a country that satisfies <b>both</b>.</li>
+        <li>Both players get the <b>same board</b> but play on their own board, at the same time.</li>
+        <li>Every country has a fame rating: very famous = <b>10 pts</b>, very obscure = up to <b>100 pts</b>. The rarer your answer, the more you score.</li>
+        <li>Each wrong guess costs <b>10 pts</b>. Guesses are unlimited. A country can be used once per board.</li>
+        <li>The round ends when both players have finished (all 9 cells filled, or the Finish button). Highest score wins.</li>
+      </ul>
+    </details>
+    <p class="small mut center" id="netWarn"></p>
+  </section>
+
+  <!-- WAITING -->
+  <section id="waiting" class="hidden">
+    <h1>Geo<span>Duel</span></h1>
+    <div class="panel center">
+      <div class="mut small">Send this code to your friend</div>
+      <div class="code" id="roomCode">-----</div>
+      <div class="row">
+        <button class="btn sec" id="btnCopyCode">Copy code</button>
+        <button class="btn sec" id="btnCopyLink">Copy link</button>
+      </div>
+      <p class="mut small" id="waitMsg">Waiting for your friend to join...</p>
+    </div>
+    <button class="btn sec" id="btnCancelWait">Cancel</button>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="hidden">
+    <div id="banner" class="banner hidden"></div>
+    <div class="bar">
+      <div class="pl me"><div class="n" id="meName">You</div><div class="s" id="meScore">0</div><div class="m" id="meMeta">0/9 · 0 wrong</div></div>
+      <div class="vs" id="vs">VS</div>
+      <div class="pl" id="oppBox"><div class="n" id="oppName">Opponent</div><div class="s" id="oppScore">0</div><div class="m" id="oppMeta">0/9 · 0 wrong</div></div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="foot">
+      <div class="st" id="statusTxt">Tap a cell to guess.</div>
+      <button class="btn sec sm" id="btnFinish">Finish</button>
+      <button class="btn sec sm" id="btnLeave">Leave</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <div id="result" class="modal hidden">
+    <div class="sheet">
+      <div class="big" id="resTitle"></div>
+      <div class="center mut small" id="resSub"></div>
+      <div class="cmp">
+        <div class="pl me"><div class="n" id="rMeN"></div><div class="s" id="rMeS"></div><div class="m" id="rMeM"></div></div>
+        <div class="pl" id="rOppBox"><div class="n" id="rOppN"></div><div class="s" id="rOppS"></div><div class="m" id="rOppM"></div></div>
+      </div>
+      <details>
+        <summary>Best possible answer for each cell</summary>
+        <div class="best" id="bestList"></div>
+      </details>
+      <div class="gap"></div>
+      <div class="row">
+        <button class="btn" id="btnAgain">New round</button>
+        <button class="btn sec" id="btnResLeave">Leave</button>
+      </div>
+      <button class="btn sec hidden" id="btnResClose" style="margin-top:8px">View my board</button>
+    </div>
+  </div>
+
+  <!-- GUESS MODAL -->
+  <div id="guess" class="modal hidden">
+    <div class="sheet">
+      <div class="qhead" id="qhead"></div>
+      <input id="q" type="text" placeholder="Type a country..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div class="msg" id="gmsg"></div>
+      <ul class="res" id="resList"></ul>
+      <div class="gap"></div>
+      <button class="btn sec" id="btnCloseGuess">Close</button>
+    </div>
+  </div>
+
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+// ==DATA-START==
+// code|name|aliases|continent|coastline(1/0)|flag colors (R W B G Y K O)|population (millions)|area km2|fame tier (1=very famous .. 10=very obscure)|flags
+// flags: A Arab League, G G20, U EU, E uses euro, L drives left, I island nation, H hosted World Cup, W won World Cup
+const RAW = `
+eg|Egypt||AF|1|RWK|115|1001450|1|A
+za|South Africa||AF|1|RWBGYK|64|1219090|2|GHL
+ng|Nigeria||AF|1|GW|230|923768|2|
+ma|Morocco||AF|1|RG|38|446550|2|A
+dz|Algeria||AF|1|GWR|46|2381741|3|A
+tn|Tunisia||AF|1|RW|12.5|163610|3|A
+ke|Kenya||AF|1|KRGW|56|580367|3|L
+et|Ethiopia||AF|0|GYRB|130|1104300|3|
+gh|Ghana||AF|1|RYGK|34|238533|3|
+sn|Senegal||AF|1|GYR|18|196722|3|
+ci|Ivory Coast|cote d'ivoire|AF|1|OWG|31|322463|4|
+cm|Cameroon||AF|1|GRY|29|475442|4|
+tz|Tanzania||AF|1|GYKB|68|945087|4|L
+ug|Uganda||AF|0|KYRW|49|241038|5|L
+ly|Libya||AF|1|RKGW|7.4|1759540|4|A
+sd|Sudan||AF|1|RWKG|49|1861484|5|A
+so|Somalia||AF|1|BW|19|637657|6|A
+mg|Madagascar||AF|1|WRG|31|587041|4|I
+ao|Angola||AF|1|RKY|37|1246700|5|
+mz|Mozambique||AF|1|GWKYR|34|801590|6|L
+zm|Zambia||AF|0|GRKO|21|752612|6|L
+zw|Zimbabwe||AF|0|GYRKW|16.6|390757|5|L
+cd|DR Congo|democratic republic of the congo,congo kinshasa,drc|AF|1|BYR|109|2344858|5|
+cg|Republic of the Congo|congo,congo brazzaville|AF|1|GYR|6.3|342000|7|
+ml|Mali||AF|0|GYR|24|1240192|6|
+ne|Niger||AF|0|OWG|27|1267000|7|
+td|Chad||AF|0|BYR|19|1284000|7|
+bf|Burkina Faso||AF|0|RGY|23|274200|7|
+gn|Guinea||AF|1|RYG|14.8|245857|7|
+rw|Rwanda||AF|0|BYG|14|26338|6|
+bw|Botswana||AF|0|BWK|2.5|581730|7|L
+na|Namibia||AF|1|BRGWY|3|825615|6|L
+ga|Gabon||AF|1|GYB|2.4|267668|8|
+gm|Gambia|the gambia|AF|1|RBGW|2.8|11295|8|
+sl|Sierra Leone||AF|1|GWB|8.6|71740|8|
+lr|Liberia||AF|1|RWB|5.5|111369|8|
+mr|Mauritania||AF|1|GYR|5|1030700|8|A
+mu|Mauritius||AF|1|RBYG|1.3|2040|7|IL
+ss|South Sudan||AF|0|KRGWBY|11.9|619745|9|
+er|Eritrea||AF|1|GRBY|3.6|117600|9|
+dj|Djibouti||AF|1|BGWR|1.1|23200|9|A
+bi|Burundi||AF|0|RGW|13|27834|9|
+ls|Lesotho||AF|0|BWG|2.3|30355|9|L
+sz|Eswatini|swaziland|AF|0|BYRWK|1.2|17364|9|L
+mw|Malawi||AF|0|KRG|21|118484|8|L
+tg|Togo||AF|1|GYRW|9|56785|8|
+bj|Benin||AF|1|GYR|14|114763|8|
+cv|Cape Verde|cabo verde|AF|1|BWRY|0.6|4033|8|I
+sc|Seychelles||AF|1|BYRWG|0.1|455|9|IL
+st|Sao Tome and Principe|sao tome|AF|1|GYRK|0.23|964|10|I
+gq|Equatorial Guinea||AF|1|GWRB|1.8|28051|9|
+gw|Guinea-Bissau|guinea bissau|AF|1|RYGK|2.2|36125|10|
+cf|Central African Republic|car|AF|0|BWGYR|5.4|622984|9|
+cn|China||AS|1|RY|1410|9596961|1|G
+in|India||AS|1|OWGB|1450|3287263|1|GL
+jp|Japan||AS|1|WR|123|377975|1|GILH
+kr|South Korea|korea|AS|1|WKRB|51.7|100210|2|GH
+kp|North Korea||AS|1|BRW|26|120538|3|
+id|Indonesia||AS|1|RW|280|1904569|2|GIL
+pk|Pakistan||AS|1|GW|245|881913|2|L
+bd|Bangladesh||AS|1|GR|173|147570|3|L
+sa|Saudi Arabia||AS|1|GW|35|2149690|2|AG
+ae|United Arab Emirates|uae,emirates|AS|1|RGWK|10|83600|2|A
+qa|Qatar||AS|1|RW|3|11586|3|AH
+ir|Iran||AS|1|GWR|90|1648195|2|
+iq|Iraq||AS|1|RWKG|46|438317|3|A
+il|Israel||AS|1|BW|9.8|20770|3|
+tr|Turkey|turkiye|AS|1|RW|85|783562|2|G
+sy|Syria||AS|1|GWKR|24|185180|4|A
+lb|Lebanon||AS|1|RWG|5.8|10452|4|A
+jo|Jordan||AS|1|KWGR|11.5|89342|4|A
+ye|Yemen||AS|1|RWK|35|527968|5|A
+om|Oman||AS|1|RWG|5.3|309500|5|A
+kw|Kuwait||AS|1|GWRK|4.9|17818|4|A
+bh|Bahrain||AS|1|RW|1.5|765|5|AI
+ps|Palestine||AS|1|KWGR|5.5|6020|5|A
+th|Thailand||AS|1|RWB|71|513120|2|L
+vn|Vietnam||AS|1|RY|100|331212|2|
+ph|Philippines||AS|1|BRWY|115|300000|3|I
+my|Malaysia||AS|1|RWBY|34|330803|3|L
+sg|Singapore||AS|1|RW|6|735|2|IL
+mm|Myanmar|burma|AS|1|YGRW|54|676578|5|
+kh|Cambodia||AS|1|BRW|17|181035|5|
+la|Laos||AS|0|RBW|7.6|236800|7|
+np|Nepal||AS|0|RBW|30|147181|4|L
+lk|Sri Lanka||AS|1|YROG|22|65610|5|IL
+af|Afghanistan||AS|0|WK|42|652230|3|
+kz|Kazakhstan||AS|0|BY|20|2724900|5|
+uz|Uzbekistan||AS|0|BWGR|36|448978|6|
+tm|Turkmenistan||AS|0|GRW|7.5|488100|8|
+kg|Kyrgyzstan||AS|0|RY|7|199951|7|
+tj|Tajikistan||AS|0|RWGY|10|143100|7|
+mn|Mongolia||AS|0|RBY|3.5|1564116|5|
+bt|Bhutan||AS|0|YOW|0.8|38394|7|L
+bn|Brunei||AS|1|YWKR|0.45|5765|8|L
+mv|Maldives||AS|1|RGW|0.5|298|7|IL
+tl|East Timor|timor-leste,timor leste|AS|1|RYKW|1.4|14919|9|L
+ge|Georgia||AS|1|WR|3.7|69700|6|
+am|Armenia||AS|0|RBO|3|29743|6|
+az|Azerbaijan||AS|0|BRGW|10|86600|6|
+ru|Russia||EU|1|WBR|144|17098246|1|GH
+de|Germany||EU|1|KRY|84|357022|1|GUEHW
+fr|France||EU|1|BWR|68|551695|1|GUEHW
+gb|United Kingdom|uk,england,britain,great britain|EU|1|RWB|69|243610|1|GILHW
+it|Italy||EU|1|GWR|59|301340|1|GUEHW
+es|Spain||EU|1|RY|48|505990|1|UEHW
+pt|Portugal||EU|1|GRYWB|10.4|92212|2|UE
+nl|Netherlands|holland|EU|1|RWB|17.9|41850|2|UE
+be|Belgium||EU|1|KYR|11.8|30528|2|UE
+ch|Switzerland||EU|0|RW|8.9|41285|2|H
+at|Austria||EU|0|RW|9.1|83871|3|UE
+se|Sweden||EU|1|BY|10.6|450295|2|UH
+no|Norway||EU|1|RWB|5.6|385207|3|
+dk|Denmark||EU|1|RW|5.9|42924|3|U
+fi|Finland||EU|1|WB|5.6|338455|3|UE
+is|Iceland||EU|1|BWR|0.39|103000|3|I
+ie|Ireland||EU|1|GWO|5.4|70273|3|UEIL
+pl|Poland||EU|1|WR|37|312696|3|U
+cz|Czech Republic|czechia|EU|0|WRB|10.9|78871|3|U
+gr|Greece||EU|1|BW|10.4|131957|3|UE
+hu|Hungary||EU|0|RWG|9.6|93028|4|U
+ro|Romania||EU|1|BYR|19|238397|4|U
+bg|Bulgaria||EU|1|WGR|6.4|110994|5|UE
+rs|Serbia||EU|0|RBW|6.6|88361|4|
+hr|Croatia||EU|1|RWB|3.9|56594|3|UE
+ba|Bosnia and Herzegovina|bosnia|EU|1|BYW|3.2|51209|6|
+si|Slovenia||EU|1|WBR|2.1|20273|5|UE
+sk|Slovakia||EU|0|WBR|5.4|49035|5|UE
+ua|Ukraine||EU|1|BY|38|603550|2|
+by|Belarus||EU|0|RGW|9.1|207600|5|
+md|Moldova||EU|0|BYR|2.4|33851|8|
+lt|Lithuania||EU|1|YGR|2.9|65300|6|UE
+lv|Latvia||EU|1|RW|1.9|64589|6|UE
+ee|Estonia||EU|1|BKW|1.4|45228|6|UE
+lu|Luxembourg||EU|0|RWB|0.67|2586|5|UE
+mt|Malta||EU|1|WR|0.54|316|6|UEIL
+cy|Cyprus||EU|1|WOG|1.3|9251|7|UEIL
+al|Albania||EU|1|RK|2.8|28748|6|
+mk|North Macedonia|macedonia|EU|0|RY|1.8|25713|7|
+me|Montenegro||EU|1|RY|0.62|13812|7|E
+li|Liechtenstein||EU|0|BRY|0.04|160|9|
+mc|Monaco||EU|1|RW|0.04|2|7|E
+sm|San Marino||EU|0|WB|0.034|61|9|E
+ad|Andorra||EU|0|BYR|0.08|468|9|E
+va|Vatican City|vatican|EU|0|YW|0.0008|0.44|8|E
+us|United States|usa,us,america,united states of america|NA|1|RWB|340|9833517|1|GH
+ca|Canada||NA|1|RW|41|9984670|1|GH
+mx|Mexico||NA|1|GWR|130|1964375|1|GH
+cu|Cuba||NA|1|BWR|11|109884|3|I
+jm|Jamaica||NA|1|GYK|2.8|10991|3|IL
+ht|Haiti||NA|1|BR|11.7|27750|5|
+do|Dominican Republic||NA|1|BRW|11.3|48671|4|
+cr|Costa Rica||NA|1|BWR|5.2|51100|3|
+pa|Panama||NA|1|RWB|4.5|75417|3|
+gt|Guatemala||NA|1|BW|18|108889|5|
+hn|Honduras||NA|1|BW|10.6|112492|5|
+sv|El Salvador||NA|1|BW|6.3|21041|5|
+ni|Nicaragua||NA|1|BW|7|130373|6|
+bz|Belize||NA|1|BRWG|0.41|22966|8|
+bs|Bahamas|the bahamas|NA|1|BYK|0.4|13943|5|IL
+bb|Barbados||NA|1|BYK|0.28|430|7|IL
+tt|Trinidad and Tobago||NA|1|RWK|1.5|5130|6|IL
+lc|Saint Lucia|st lucia|NA|1|BYKW|0.18|616|9|IL
+gd|Grenada||NA|1|RYG|0.12|344|9|IL
+ag|Antigua and Barbuda||NA|1|RKBYW|0.1|442|10|IL
+dm|Dominica||NA|1|GYKWR|0.07|751|10|IL
+kn|Saint Kitts and Nevis|st kitts|NA|1|GYRKW|0.05|261|10|IL
+vc|Saint Vincent and the Grenadines|st vincent|NA|1|BYG|0.1|389|10|IL
+br|Brazil||SA|1|GYBW|212|8515767|1|GHW
+ar|Argentina||SA|1|BWY|46|2780400|1|GHW
+co|Colombia||SA|1|YBR|52|1141748|2|
+cl|Chile||SA|1|WBR|19.6|756102|2|H
+pe|Peru||SA|1|RW|34|1285216|2|
+ve|Venezuela||SA|1|YBR|28|916445|3|
+ec|Ecuador||SA|1|YBR|18|283561|3|
+uy|Uruguay||SA|1|WBY|3.4|176215|3|HW
+py|Paraguay||SA|0|RWB|6.9|406752|4|
+bo|Bolivia||SA|0|RYG|12|1098581|4|
+gy|Guyana||SA|1|GWYKR|0.82|214969|8|L
+sr|Suriname||SA|1|GWRY|0.62|163820|9|L
+au|Australia||OC|1|BRW|27|7692024|1|GL
+nz|New Zealand||OC|1|BRW|5.3|268021|2|IL
+pg|Papua New Guinea||OC|1|RKYW|10.3|462840|6|L
+fj|Fiji||OC|1|BRW|0.93|18274|5|IL
+ws|Samoa||OC|1|RBW|0.22|2842|8|IL
+to|Tonga||OC|1|RW|0.1|747|9|IL
+vu|Vanuatu||OC|1|RGKY|0.33|12189|9|I
+sb|Solomon Islands||OC|1|BGYW|0.74|28896|9|IL
+ki|Kiribati||OC|1|RBYW|0.13|811|10|IL
+fm|Micronesia||OC|1|BW|0.11|702|10|I
+mh|Marshall Islands||OC|1|BOW|0.04|181|10|I
+pw|Palau||OC|1|BY|0.018|459|10|I
+nr|Nauru||OC|1|BYW|0.012|21|10|IL
+tv|Tuvalu||OC|1|BRWY|0.011|26|10|IL
+`;
+
+const CONT_NAMES={AF:'Africa',AS:'Asia',EU:'Europe',NA:'North America',SA:'South America',OC:'Oceania'};
+
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
+
+const COUNTRIES = RAW.trim().split('\n').map(line=>{
+  const [code,name,al,cont,coast,colors,pop,area,tier,fl]=line.split('|');
+  const aliases=al?al.split(','):[];
+  return {code,name,aliases,cont,coast:coast==='1',colors:colors.split(''),pop:+pop,area:+area,tier:+tier,f:fl||'',
+    pts:(+tier)*10,keys:[norm(name),...aliases.map(norm)],len:name.replace(/[^A-Za-z]/g,'').length,
+    first:name[0].toUpperCase(),last:name[name.length-1].toUpperCase()};
+});
+const byCode={};COUNTRIES.forEach(c=>byCode[c.code]=c);
+
+// ---------- conditions ----------
+const CONDS=[];
+function add(id,fam,icon,label,fn){CONDS.push({id,fam,icon,label,fn});}
+const COLS={R:['red','🟥'],W:['white','⬜'],B:['blue','🟦'],G:['green','🟩'],Y:['yellow / gold','🟨'],K:['black','⬛'],O:['orange','🟧']};
+Object.keys(COLS).forEach(k=>add('col_'+k,'color',COLS[k][1],'Flag contains '+COLS[k][0],c=>c.colors.includes(k)));
+add('cc2','ccount','🎨','Flag has exactly 2 colors',c=>c.colors.length===2);
+add('cc3','ccount','🎨','Flag has exactly 3 colors',c=>c.colors.length===3);
+add('cc4','ccount','🎨','Flag has 4 or more colors',c=>c.colors.length>=4);
+for(let i=0;i<26;i++){
+  const L=String.fromCharCode(65+i);
+  add('st_'+L,'start','🔤','Name starts with '+L,c=>c.first===L);
+  add('en_'+L,'end','🔡','Name ends with '+L,c=>c.last===L);
+}
+Object.keys(CONT_NAMES).forEach(k=>add('ct_'+k,'cont','🌍','In '+CONT_NAMES[k],c=>c.cont===k));
+add('ct_AM','cont','🌎','In the Americas',c=>c.cont==='NA'||c.cont==='SA');
+add('wc_host','wchost','⚽','Has hosted the World Cup',c=>c.f.includes('H'));
+add('wc_win','wcwin','🏆','Has won the World Cup',c=>c.f.includes('W'));
+add('pop_s','pop','👥','Population under 1M',c=>c.pop<1);
+add('pop_m','pop','👥','Population 1M – 10M',c=>c.pop>=1&&c.pop<10);
+add('pop_l','pop','👥','Population 10M – 50M',c=>c.pop>=10&&c.pop<50);
+add('pop_xl','pop','👥','Population over 50M',c=>c.pop>=50);
+add('pop_xxl','pop','👥','Population over 100M',c=>c.pop>=100);
+add('ar_xs','area','🗺️','Area under 10K km²',c=>c.area<10000);
+add('ar_s','area','🗺️','Area 10K – 100K km²',c=>c.area>=10000&&c.area<100000);
+add('ar_m','area','🗺️','Area 100K – 1M km²',c=>c.area>=100000&&c.area<1000000);
+add('ar_l','area','🗺️','Area over 1M km²',c=>c.area>=1000000);
+for(let n=4;n<=9;n++)add('ln_'+n,'len','🔢','Name has '+n+' letters',c=>c.len===n);
+add('ln_10','len','🔢','Name has 10+ letters',c=>c.len>=10);
+add('coastal','coast','🌊','Has a coastline',c=>c.coast);
+add('landlocked','coast','🏔️','Landlocked (land on all sides)',c=>!c.coast);
+add('left','left','🚗','Drives on the left',c=>c.f.includes('L'));
+add('island','island','🏝️','Island nation',c=>c.f.includes('I'));
+CONDS.forEach(c=>{c.set=COUNTRIES.filter(c.fn);});
+const condById={};CONDS.forEach(c=>condById[c.id]=c);
+const POOL=CONDS.filter(c=>c.set.length>=4);
+
+function fits(a,b,c){return a.fn(c)&&b.fn(c);}
+function countFits(a,b){let n=0;for(const c of COUNTRIES)if(fits(a,b,c))n++;return n;}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function genBoard(){
+  for(let t=0;t<30000;t++){
+    const min=t<15000?3:2, strictFam=t<20000;
+    const pick=shuffle(POOL).slice(0,6);
+    if(strictFam&&new Set(pick.map(p=>p.fam)).size<6)continue;
+    const rows=pick.slice(0,3),cols=pick.slice(3);
+    let ok=true;
+    for(const r of rows){for(const c of cols){if(countFits(r,c)<min){ok=false;break;}}if(!ok)break;}
+    if(ok)return {rows:rows.map(r=>r.id),cols:cols.map(c=>c.id)};
+  }
+  return null;
+}
+
+// ---------- search ----------
+function lev(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let prev=new Array(n+1),cur=new Array(n+1);
+  for(let j=0;j<=n;j++)prev[j]=j;
+  for(let i=1;i<=m;i++){
+    cur[0]=i;
+    for(let j=1;j<=n;j++){
+      const cost=a[i-1]===b[j-1]?0:1;
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost);
+    }
+    [prev,cur]=[cur,prev];
+  }
+  return prev[n];
+}
+function search(raw,limit=6){
+  const q=norm(raw);if(!q)return [];
+  const out=[];
+  for(const c of COUNTRIES){
+    let best=99;
+    for(const k of c.keys){
+      let s=99;
+      if(k===q)s=0;
+      else if(k.startsWith(q))s=1;
+      else if(q.length>=3&&k.includes(q))s=2;
+      else{
+        const th=q.length<=3?0:(q.length<=6?1:2);
+        if(th){
+          const d1=lev(q,k);
+          const d2=q.length>=4?lev(q,k.slice(0,q.length))+0.4:99;
+          const d=Math.min(d1,d2);
+          if(d<=th+0.4)s=3+d;
+        }
+      }
+      if(s<best)best=s;
+    }
+    if(best<99)out.push([best,c]);
+  }
+  out.sort((a,b)=>a[0]-b[0]||a[1].name.localeCompare(b[1].name));
+  return out.slice(0,limit).map(x=>x[1]);
+}
+// ==DATA-END==
+
+// ================= UI / GAME =================
+const $=id=>document.getElementById(id);
+const WRONG_PENALTY=10;
+let G=null;           // current game state
+let peer=null,conn=null,mode='lobby'; // lobby | solo | host | guest
+let isHost=false;
+const opp={name:'Opponent',score:0,filled:0,wrong:0,done:false,connected:false};
+let myName='Player';
+let activeCell=-1;
+
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function show(id){['lobby','waiting','game'].forEach(s=>$(s).classList.toggle('hidden',s!==id));}
+function toast(t,ms=1800){const el=$('toast');el.textContent=t;el.classList.remove('hidden');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.add('hidden'),ms);}
+function flagUrl(code){return 'https://flagcdn.com/w160/'+code+'.png';}
+function getNick(){let n=$('nick').value.trim().slice(0,14)||'Player';try{localStorage.setItem('geoduel_nick',n);}catch(e){}return n;}
+
+// ----- game state -----
+function newGame(rows,cols){
+  G={rows,cols,cells:Array(9).fill(null),used:new Set(),tried:Array.from({length:9},()=>new Set()),score:0,wrong:0,filled:0,done:false};
+  opp.score=0;opp.filled=0;opp.wrong=0;opp.done=false;
+  $('result').classList.add('hidden');
+  renderBoard();updateBars();
+  $('statusTxt').textContent='Tap a cell to guess.';
+  $('btnFinish').disabled=false;
+}
+function startRoundAsHostOrSolo(){
+  const b=genBoard();
+  if(!b){toast('Could not build a board, try again');return false;}
+  newGame(b.rows,b.cols);
+  if(mode==='host'&&conn&&conn.open)send({t:'board',rows:b.rows,cols:b.cols});
+  return true;
+}
+function renderBoard(){
+  const b=$('board');b.innerHTML='';
+  const corner=document.createElement('div');b.appendChild(corner);
+  const hdr=cd=>{const d=document.createElement('div');d.className='hd';d.innerHTML='<span class="ic">'+cd.icon+'</span><span>'+esc(cd.label)+'</span>';return d;};
+  G.cols.forEach(id=>b.appendChild(hdr(condById[id])));
+  for(let r=0;r<3;r++){
+    b.appendChild(hdr(condById[G.rows[r]]));
+    for(let c=0;c<3;c++){
+      const i=r*3+c;const btn=document.createElement('button');btn.id='cell'+i;
+      const code=G.cells[i];
+      if(code){
+        const co=byCode[code];
+        btn.className='cell ok';btn.disabled=true;
+        btn.innerHTML='<img src="'+flagUrl(co.code)+'" alt=""><div class="nm">'+esc(co.name)+'</div><div class="pt">+'+co.pts+'</div>';
+      }else{
+        btn.className='cell empty';btn.textContent='+';btn.disabled=G.done;
+        btn.onclick=()=>openGuess(i);
+      }
+      b.appendChild(btn);
+    }
+  }
+}
+function updateBars(){
+  $('meName').textContent=myName+' (you)';
+  $('meScore').textContent=G.score;
+  $('meMeta').textContent=G.filled+'/9 · '+G.wrong+' wrong'+(G.done?' · finished':'');
+  const solo=mode==='solo';
+  $('oppBox').classList.toggle('hidden',solo);$('vs').classList.toggle('hidden',solo);
+  $('oppName').textContent=opp.name;
+  $('oppScore').textContent=opp.score;
+  $('oppMeta').textContent=opp.filled+'/9 · '+opp.wrong+' wrong'+(opp.done?' · finished':'');
+  $('banner').classList.toggle('hidden',!(mode!=='solo'&&!opp.connected));
+  if(!opp.connected)$('banner').textContent='Your opponent disconnected. You can keep playing and compare scores later by sharing screenshots, or leave.';
+}
+function sendState(){send({t:'state',score:G.score,filled:G.filled,wrong:G.wrong,done:G.done});}
+function send(m){try{if(conn&&conn.open)conn.send(m);}catch(e){}}
+
+// ----- guessing -----
+function openGuess(i){
+  if(G.done)return;
+  activeCell=i;
+  const r=Math.floor(i/3),c=i%3;
+  const rc=condById[G.rows[r]],cc=condById[G.cols[c]];
+  $('qhead').innerHTML='<span class="chip">'+rc.icon+' '+esc(rc.label)+'</span><span class="mut">+</span><span class="chip">'+cc.icon+' '+esc(cc.label)+'</span>';
+  $('q').value='';$('gmsg').textContent='';$('gmsg').className='msg';$('resList').innerHTML='';
+  $('guess').classList.remove('hidden');
+  setTimeout(()=>$('q').focus(),50);
+}
+function closeGuess(){$('guess').classList.add('hidden');activeCell=-1;}
+function renderSuggestions(){
+  const list=search($('q').value);
+  const ul=$('resList');ul.innerHTML='';
+  list.forEach(co=>{
+    const li=document.createElement('li');const b=document.createElement('button');
+    b.innerHTML='<span>'+esc(co.name)+'</span>';
+    b.onclick=()=>submitGuess(co);
+    li.appendChild(b);ul.appendChild(li);
+  });
+  if(!list.length&&$('q').value.trim()){const li=document.createElement('li');li.className='mut center small';li.textContent='No match - check the spelling';ul.appendChild(li);}
+}
+function gmsg(t,bad){const m=$('gmsg');m.textContent=t;m.className='msg'+(bad?' bad':'');}
+function submitGuess(co){
+  if(!G||G.done||activeCell<0)return;
+  const i=activeCell,r=Math.floor(i/3),c=i%3;
+  if(G.used.has(co.code)){gmsg(co.name+' is already on your board',true);return;}
+  if(G.tried[i].has(co.code)){gmsg('You already tried '+co.name+' here',true);return;}
+  const ok=fits(condById[G.rows[r]],condById[G.cols[c]],co);
+  if(ok){
+    G.cells[i]=co.code;G.used.add(co.code);G.score+=co.pts;G.filled++;
+    closeGuess();renderBoard();updateBars();
+    toast('✓ '+co.name+'  +'+co.pts);
+    if(G.filled===9)finishGame(true);else sendState();
+  }else{
+    G.tried[i].add(co.code);G.score-=WRONG_PENALTY;G.wrong++;
+    updateBars();sendState();
+    gmsg('✗ '+co.name+' does not fit  −'+WRONG_PENALTY,true);
+    const s=$('guess').querySelector('.sheet');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');
+    $('q').value='';$('resList').innerHTML='';$('q').focus();
+  }
+}
+function finishGame(auto){
+  if(G.done)return;
+  G.done=true;
+  $('btnFinish').disabled=true;
+  renderBoard();updateBars();sendState();
+  $('statusTxt').textContent=auto?'Board complete!':'You finished.';
+  checkResult();
+}
+function checkResult(){
+  if(!G.done)return;
+  const solo=mode==='solo';
+  if(solo||opp.done||!opp.connected)showResult();
+  else $('statusTxt').textContent='Waiting for '+opp.name+' to finish...';
+}
+function showResult(){
+  const solo=mode==='solo';
+  const both=!solo&&opp.connected;
+  let title,sub='';
+  if(solo){title='Final score: '+G.score;}
+  else if(!opp.connected){title='Your score: '+G.score;sub='Your opponent left the game.';}
+  else if(G.score>opp.score){title='<span class="win">🏆 You win!</span>';}
+  else if(G.score<opp.score){title=esc(opp.name)+' wins';}
+  else{title='It\'s a draw';}
+  $('resTitle').innerHTML=title;$('resSub').textContent=sub;
+  $('rMeN').textContent=myName+' (you)';$('rMeS').textContent=G.score;$('rMeM').textContent=G.filled+'/9 · '+G.wrong+' wrong';
+  $('rOppN').textContent=opp.name;$('rOppS').textContent=opp.score;$('rOppM').textContent=opp.filled+'/9 · '+opp.wrong+' wrong';
+  if(solo)$('rOppBox').classList.add('hidden');else $('rOppBox').classList.remove('hidden');
+  // best possible
+  let html='';
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+    const rc=condById[G.rows[r]],cc=condById[G.cols[c]];
+    const ok=COUNTRIES.filter(x=>fits(rc,cc,x));
+    const mx=Math.max(...ok.map(x=>x.pts));
+    const top=ok.filter(x=>x.pts===mx).slice(0,3).map(x=>x.name).join(', ');
+    html+='<div>'+rc.icon+cc.icon+' <b>'+esc(top)+'</b> ('+mx+' pts, '+ok.length+' valid)</div>';
+  }
+  $('bestList').innerHTML=html;
+  const canNew=mode==='solo'||mode==='host'||!opp.connected;
+  $('btnAgain').textContent=canNew?'New round':'Waiting for host...';
+  $('btnAgain').disabled=!canNew;
+  $('btnResClose').classList.remove('hidden');
+  $('result').classList.remove('hidden');
+}
+
+// ----- networking -----
+const ICE={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
+function makeCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
+function peerId(code){return 'geoduel-'+code.toLowerCase();}
+function cleanup(){
+  try{if(conn)conn.close();}catch(e){}
+  try{if(peer)peer.destroy();}catch(e){}
+  conn=null;peer=null;opp.connected=false;opp.name='Opponent';
+}
+function toLobby(){cleanup();mode='lobby';G=null;$('result').classList.add('hidden');closeGuess();show('lobby');}
+
+function hostRoom(attempt=0){
+  if(typeof Peer==='undefined'){toast('Online play needs internet (PeerJS failed to load)');return;}
+  myName=getNick();cleanup();isHost=true;mode='host';
+  const code=makeCode();
+  show('waiting');$('roomCode').textContent='-----';$('waitMsg').textContent='Creating room...';
+  peer=new Peer(peerId(code),ICE);
+  peer.on('open',()=>{
+    $('roomCode').textContent=code;
+    $('waitMsg').textContent='Waiting for your friend to join...';
+    $('waitMsg').dataset.code=code;
+  });
+  peer.on('connection',c=>{
+    if(conn&&conn.open){c.close();return;}
+    conn=c;wireConn();
+  });
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'&&attempt<4){hostRoom(attempt+1);return;}
+    $('waitMsg').textContent='Connection error ('+e.type+'). Try again.';
+  });
+}
+function joinRoom(){
+  if(typeof Peer==='undefined'){toast('Online play needs internet (PeerJS failed to load)');return;}
+  const code=$('joinCode').value.trim().toUpperCase();
+  if(code.length<4){toast('Enter the room code');return;}
+  myName=getNick();cleanup();isHost=false;mode='guest';
+  show('waiting');$('roomCode').textContent=code;$('waitMsg').textContent='Connecting...';
+  peer=new Peer(ICE);
+  let opened=false;
+  const timer=setTimeout(()=>{if(!opened){$('waitMsg').textContent='Could not reach the room. Check the code and try again.';}},12000);
+  peer.on('open',()=>{
+    conn=peer.connect(peerId(code),{reliable:true});
+    conn.on('open',()=>{opened=true;clearTimeout(timer);});
+    wireConn();
+  });
+  peer.on('error',e=>{
+    clearTimeout(timer);
+    $('waitMsg').textContent=e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection error ('+e.type+').';
+  });
+}
+function wireConn(){
+  const onOpen=()=>{
+    opp.connected=true;
+    send({t:'hello',name:myName});
+    if(isHost){
+      if(!G){startRoundAsHostOrSolo();show('game');}
+      else{startRoundAsHostOrSolo();}
+    }
+  };
+  if(conn.open)onOpen();else conn.on('open',onOpen);
+  conn.on('data',onData);
+  conn.on('close',onDisc);
+  conn.on('error',onDisc);
+}
+function onDisc(){
+  if(!opp.connected)return;
+  opp.connected=false;
+  if(G){updateBars();if(G.done)showResult();}
+  else{show('lobby');toast('Connection lost');}
+}
+function onData(m){
+  if(!m||typeof m!=='object')return;
+  if(m.t==='hello'){opp.name=String(m.name||'Opponent').slice(0,14);if(G)updateBars();}
+  else if(m.t==='board'){
+    if(!Array.isArray(m.rows)||!Array.isArray(m.cols))return;
+    if(![...m.rows,...m.cols].every(id=>condById[id]))return;
+    newGame(m.rows,m.cols);show('game');
+  }
+  else if(m.t==='state'){
+    opp.score=+m.score||0;opp.filled=+m.filled||0;opp.wrong=+m.wrong||0;opp.done=!!m.done;
+    if(G){updateBars();if(G.done&&opp.done)showResult();}
+  }
+}
+
+// ----- events -----
+$('btnHost').onclick=()=>hostRoom();
+$('btnJoin').onclick=joinRoom;
+$('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom();});
+$('btnSolo').onclick=()=>{myName=getNick();cleanup();mode='solo';isHost=true;if(startRoundAsHostOrSolo())show('game');};
+$('btnCancelWait').onclick=toLobby;
+$('btnLeave').onclick=()=>{if(confirm('Leave this game?'))toLobby();};
+$('btnResLeave').onclick=toLobby;
+$('btnResClose').onclick=()=>$('result').classList.add('hidden');
+$('btnFinish').onclick=()=>{if(G&&!G.done&&confirm('Finish now? Empty cells will stay empty.'))finishGame(false);};
+$('btnAgain').onclick=()=>{
+  if(mode==='guest'&&opp.connected){toast('Only the host can start a new round');return;}
+  if(mode==='guest'&&!opp.connected){toLobby();return;}
+  startRoundAsHostOrSolo();
+};
+$('btnCloseGuess').onclick=closeGuess;
+$('guess').addEventListener('click',e=>{if(e.target===$('guess'))closeGuess();});
+$('q').addEventListener('input',()=>{gmsg('');renderSuggestions();});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const l=search($('q').value);if(l.length)submitGuess(l[0]);}});
+function copy(text,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast(msg),()=>toast(text));
+  else toast(text);
+}
+$('btnCopyCode').onclick=()=>{const c=$('waitMsg').dataset.code;if(c)copy(c,'Code copied');};
+$('btnCopyLink').onclick=()=>{const c=$('waitMsg').dataset.code;if(c)copy(location.href.split('#')[0]+'#'+c,'Link copied');};
+
+// init
+(function(){
+  try{const n=localStorage.getItem('geoduel_nick');if(n)$('nick').value=n;}catch(e){}
+  const h=location.hash.replace('#','').trim().toUpperCase();
+  if(h.length>=4)$('joinCode').value=h.slice(0,5);
+  if(typeof Peer==='undefined')$('netWarn').textContent='Online play is unavailable right now (no internet?). Solo practice still works.';
+})();
+</script>
+</body>
+</html>
