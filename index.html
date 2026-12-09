@@ -99,8 +99,9 @@ details p,details li{color:var(--mut);font-size:14px;line-height:1.5}
 .cell:disabled{opacity:1}
 .shake{animation:sh .35s}
 @keyframes sh{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
-.foot{display:flex;gap:8px;margin-top:12px;align-items:center}
-.foot .st{flex:1;font-size:13px;color:var(--mut)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.foot .st{flex:1 1 100%;font-size:13px;color:var(--mut)}
+.foot .btn.sm{flex:1}
 .chatbtn{position:relative}
 .badge{position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;font-size:11px;border-radius:99px;min-width:18px;height:18px;line-height:18px;text-align:center;font-weight:800}
 /* modals */
@@ -267,6 +268,7 @@ details p,details li{color:var(--mut);font-size:14px;line-height:1.5}
       <div class="st" id="statusTxt">Tap a cell to guess.</div>
       <button class="btn sec sm chatbtn" id="btnChat">💬<span class="badge hidden" id="chatBadge">0</span></button>
       <button class="btn sec sm" id="btnFinish">Finish</button>
+      <button class="btn sm hidden" id="btnNewRound">New round</button>
       <button class="btn sec sm" id="btnLeave">Leave</button>
     </div>
   </section>
@@ -383,6 +385,8 @@ tg|Togo||AF|1|GYRW|9|56785|8|
 bj|Benin||AF|1|GYR|14|114763|8|
 cv|Cape Verde|cabo verde|AF|1|BWRY|0.6|4033|8|I
 sc|Seychelles||AF|1|BYRWG|0.1|455|9|IL
+km|Comoros|comores|AF|1|YWRBG|0.85|1861|9|I
+eh|Western Sahara|sahrawi|AF|1|KWGR|0.6|266000|9|
 st|Sao Tome and Principe|sao tome|AF|1|GYRK|0.23|964|10|I
 gq|Equatorial Guinea||AF|1|GWRB|1.8|28051|9|
 gw|Guinea-Bissau|guinea bissau|AF|1|RYGK|2.2|36125|10|
@@ -431,13 +435,19 @@ bt|Bhutan||AS|0|YOW|0.8|38394|7|L
 bn|Brunei||AS|1|YWKR|0.45|5765|8|L
 mv|Maldives||AS|1|RGW|0.5|298|7|IL
 tl|East Timor|timor-leste,timor leste|AS|1|RYKW|1.4|14919|9|L
+tw|Taiwan|republic of china,chinese taipei|AS|1|RBW|23.4|36193|3|I
+hk|Hong Kong|hongkong|AS|1|RW|7.5|1106|3|L
+mo|Macau|macao|AS|1|GWY|0.68|33|6|L
 ge|Georgia||AS|1|WR|3.7|69700|6|
 am|Armenia||AS|0|RBO|3|29743|6|
 az|Azerbaijan||AS|0|BRGW|10|86600|6|
 ru|Russia||EU|1|WBR|144|17098246|1|GH
 de|Germany||EU|1|KRY|84|357022|1|GUEHW
 fr|France||EU|1|BWR|68|551695|1|GUEHW
-gb|United Kingdom|uk,england,britain,great britain|EU|1|RWB|69|243610|1|GILHW
+gb-eng|England|uk,united kingdom,great britain,britain|EU|1|WR|57|130279|1|HWL
+gb-sct|Scotland|uk,united kingdom,great britain,britain|EU|1|BW|5.5|77933|3|L
+gb-wls|Wales|uk,united kingdom,great britain,britain|EU|1|RWG|3.1|20779|4|L
+gb-nir|Northern Ireland|n ireland,uk,united kingdom,great britain,britain|EU|1|WRY|1.9|14130|5|L
 it|Italy||EU|1|GWR|59|301340|1|GUEHW
 es|Spain||EU|1|RY|48|505990|1|UEHW
 pt|Portugal||EU|1|GRYWB|10.4|92212|2|UE
@@ -474,10 +484,15 @@ cy|Cyprus||EU|1|WOG|1.3|9251|7|UEIL
 al|Albania||EU|1|RK|2.8|28748|6|
 mk|North Macedonia|macedonia|EU|0|RY|1.8|25713|7|
 me|Montenegro||EU|1|RY|0.62|13812|7|E
+xk|Kosovo||EU|0|BWY|1.7|10887|8|E
 li|Liechtenstein||EU|0|BRY|0.04|160|9|
 mc|Monaco||EU|1|RW|0.04|2|7|E
 sm|San Marino||EU|0|WB|0.034|61|9|E
 ad|Andorra||EU|0|BYR|0.08|468|9|E
+fo|Faroe Islands|faroe|EU|1|WBR|0.054|1393|7|I
+gi|Gibraltar||EU|1|WRY|0.034|6|7|
+je|Jersey||EU|1|WRY|0.1|118|9|IL
+im|Isle of Man|man|EU|1|RWY|0.085|572|9|IL
 va|Vatican City|vatican|EU|0|YW|0.0008|0.44|8|E
 us|United States|usa,us,america,united states of america|NA|1|RWB|340|9833517|1|GH
 ca|Canada||NA|1|RW|41|9984670|1|GH
@@ -501,6 +516,10 @@ gd|Grenada||NA|1|RYG|0.12|344|9|IL
 ag|Antigua and Barbuda||NA|1|RKBYW|0.1|442|10|IL
 dm|Dominica||NA|1|GYKWR|0.07|751|10|IL
 kn|Saint Kitts and Nevis|st kitts|NA|1|GYRKW|0.05|261|10|IL
+gl|Greenland||NA|1|WR|0.056|2166086|4|I
+pr|Puerto Rico||NA|1|RWB|3.2|8870|4|I
+bm|Bermuda||NA|1|RWB|0.064|54|7|IL
+ky|Cayman Islands|cayman|NA|1|BRWY|0.07|264|8|IL
 vc|Saint Vincent and the Grenadines|st vincent|NA|1|BYG|0.1|389|10|IL
 br|Brazil||SA|1|GYBW|212|8515767|1|GHW
 ar|Argentina||SA|1|BWY|46|2780400|1|GHW
@@ -513,11 +532,16 @@ uy|Uruguay||SA|1|WBY|3.4|176215|3|HW
 py|Paraguay||SA|0|RWB|6.9|406752|4|
 bo|Bolivia||SA|0|RYG|12|1098581|4|
 gy|Guyana||SA|1|GWYKR|0.82|214969|8|L
+fk|Falkland Islands|falklands,malvinas|SA|1|BRW|0.0035|12173|8|IL
 sr|Suriname||SA|1|GWRY|0.62|163820|9|L
 au|Australia||OC|1|BRW|27|7692024|1|GL
 nz|New Zealand||OC|1|BRW|5.3|268021|2|IL
 pg|Papua New Guinea||OC|1|RKYW|10.3|462840|6|L
 fj|Fiji||OC|1|BRW|0.93|18274|5|IL
+gu|Guam||OC|1|BRG|0.17|544|8|I
+nc|New Caledonia||OC|1|BRGYK|0.27|18575|9|I
+pf|French Polynesia|tahiti|OC|1|RWBY|0.28|4167|8|I
+ck|Cook Islands|cook|OC|1|BWR|0.017|236|10|IL
 ws|Samoa||OC|1|RBW|0.22|2842|8|IL
 to|Tonga||OC|1|RW|0.1|747|9|IL
 vu|Vanuatu||OC|1|RGKY|0.33|12189|9|I
@@ -714,6 +738,7 @@ function validSession(s){
     if(!Array.isArray(g.rows)||!Array.isArray(g.cols)||g.rows.length!==3||g.cols.length!==3)return false;
     if(![...g.rows,...g.cols].every(id=>condById[id]))return false;
     if(!Array.isArray(g.cells)||g.cells.length!==9||!Array.isArray(g.tried)||g.tried.length!==9||!Array.isArray(g.used))return false;
+    if(!g.cells.every(c=>c===null||byCode[c]))return false;
   }else if(s.mode==='solo')return false;
   return true;
 }
@@ -725,7 +750,6 @@ function newGame(rows,cols,rid){
   $('result').classList.add('hidden');
   renderBoard();updateBars();
   $('statusTxt').textContent='Tap a cell to guess.';
-  $('btnFinish').disabled=false;
   saveSession();
 }
 function startRound(){
@@ -756,7 +780,17 @@ function renderBoard(){
       b.appendChild(btn);
     }
   }
-  $('btnFinish').disabled=G.done;
+  updateNewRoundBtn();
+}
+function updateNewRoundBtn(){
+  if(!G)return;
+  $('btnFinish').classList.toggle('hidden',G.done);
+  const nb=$('btnNewRound');
+  nb.classList.toggle('hidden',!G.done);
+  if(!G.done)return;
+  const canStart=mode==='solo'||(mode==='host'&&(opp.done||!opp.connected));
+  nb.disabled=!canStart;
+  nb.textContent=mode==='guest'?'Host starts next':(canStart?'New round':'Wait for '+opp.name);
 }
 function updateBanner(){
   let t='';
@@ -782,7 +816,7 @@ function updateBars(){
   $('oppDot').className='dot '+(opp.connected?'on':'off');
   $('oppScore').textContent=opp.score;
   $('oppMeta').textContent=(opp.connected?'Online':'Offline')+' · '+opp.filled+'/9 · '+opp.wrong+' wrong'+(opp.done?' · finished':'');
-  updateBanner();
+  updateBanner();updateNewRoundBtn();
 }
 function sendState(){if(G)send({t:'state',score:G.score,filled:G.filled,wrong:G.wrong,done:G.done});}
 function send(m){try{if(NET.conn&&NET.conn.open)NET.conn.send(m);}catch(e){}}
@@ -1192,6 +1226,7 @@ $('btnResLeave').onclick=toLobby;
 $('btnResClose').onclick=()=>$('result').classList.add('hidden');
 $('btnResChat').onclick=openChat;
 $('btnFinish').onclick=()=>{if(G&&!G.done&&confirm('Finish now? Empty cells will stay empty.'))finishGame(false);};
+$('btnNewRound').onclick=()=>{if(mode==='guest')return;startRound();};
 $('btnAgain').onclick=()=>{
   if(mode==='guest'){toast('Only the host can start a new round');return;}
   startRound();
